@@ -1,3 +1,5 @@
+use std::collections::{HashSet, VecDeque};
+
 use regex::Regex;
 
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
@@ -44,7 +46,7 @@ impl TryFrom<&str> for Button {
             s if re_divide.is_match(stripped) => Ok(Button::Divide(s[1..].parse().expect(
                 &format!("error parsing Button::Divide: {} should be a number", s),
             ))),
-            s if re_replace.is_match(stripped) => {
+            _ if re_replace.is_match(stripped) => {
                 if let Some(captures) = re_replace.captures(stripped) {
                     let arg1: u32 = captures[1].parse().expect(&format!(
                         "error parsing arg1 of Button::Replace. {} should be a number",
@@ -97,7 +99,7 @@ impl Button {
     }
 }
 
-pub fn apply_buttons(input: u32, buttons: &[&Button]) -> u32 {
+pub fn apply_buttons(input: u32, buttons: &[Button]) -> u32 {
     let mut res = input;
 
     for btn in buttons {
@@ -105,6 +107,63 @@ pub fn apply_buttons(input: u32, buttons: &[&Button]) -> u32 {
     }
 
     res
+}
+
+type State = Vec<Button>;
+
+fn n_digits(n: u32) -> u32 {
+    if n == 0 {
+        return 1;
+    }
+    let mut digits = 0;
+
+    let mut n = n;
+    while n > 0 {
+        n = n / 10;
+        digits += 1;
+    }
+
+    digits
+}
+
+pub fn search(buttons: &[Button], h: Option<u32>) -> HashSet<State> {
+    let mut visited: HashSet<State> = HashSet::new();
+    let mut n_visited: HashSet<u32> = HashSet::new();
+
+    let mut to_visit: VecDeque<State> = VecDeque::from_iter(buttons.iter().map(|btn| vec![*btn]));
+
+    while !to_visit.is_empty() {
+        // println!("  to visit len: {}", to_visit.len());
+        let btns = to_visit.pop_front().unwrap();
+
+        let res = apply_buttons(0, &btns);
+        if n_visited.contains(&res) {
+            continue;
+        }
+        let digits = n_digits(res);
+        if digits > 4 {
+            // println!("  res = {}, n_digits(res): {}", res, digits);
+            continue;
+        }
+        visited.insert(btns.clone());
+        n_visited.insert(res);
+        let n_btns = btns.len();
+
+        if h == Some(n_btns as u32) {
+            continue;
+        }
+
+        for btn in buttons {
+            let mut new_btns = btns.clone();
+            new_btns.push(btn.clone());
+
+            if !visited.contains(&new_btns) {
+                to_visit.push_back(new_btns);
+            }
+        }
+    }
+
+    visited
 }
 
 #[cfg(test)]
