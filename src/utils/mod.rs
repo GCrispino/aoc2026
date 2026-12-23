@@ -70,10 +70,7 @@ pub fn read_from_file_to_string_list(rel_path: String) -> Result<Vec<String>, Bo
     let n = spl.clone().count();
     let parsed: Vec<String> = spl
         .take(n)
-        .map(|s| {
-            let v: String = s.split_whitespace().map(|x| x.to_string()).collect();
-            v
-        })
+        .map(|s| s.to_string())
         .collect();
 
     Ok(parsed)
