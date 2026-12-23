@@ -1,8 +1,8 @@
 use std::{collections::HashSet, error::Error};
 
 use crate::{
-    days::day3::common::{check_rectangle, Point, Rectangle, Square},
-    utils,
+    days::day3::common::{check_rectangle, Rectangle, Square},
+    utils::{self, types::Point},
 };
 
 pub fn find_squares(map: &HashSet<Point>, n: usize) -> u32 {

@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-pub type Point = (i32, i32);
+use crate::utils::types::Point;
 
 pub struct Rectangle {
     pub points: [Point; 4],

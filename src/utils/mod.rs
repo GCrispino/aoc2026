@@ -2,6 +2,10 @@ use std::error::Error;
 use std::fmt::Display;
 use std::fs;
 
+pub mod types {
+    pub type Point = (i32, i32);
+}
+
 fn get_input_path(rel_path: String) -> Result<String, Box<dyn Error>> {
     let cur_dir_blah = std::env::current_dir()?;
     let cur_dir_opt = cur_dir_blah.to_str();
