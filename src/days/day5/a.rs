@@ -6,7 +6,7 @@ use crate::{
 };
 
 pub fn solve() -> Result<(), Box<dyn Error>> {
-    let input = utils::read_from_file_to_string("day5/input/test.txt".to_string())?;
+    let input = utils::read_from_file_to_string("day5/input/real.txt".to_string())?;
 
     let spl: Vec<&str> = input.split(" ").collect();
     let btns: Vec<Button> = spl
