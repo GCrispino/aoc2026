@@ -9,7 +9,7 @@ pub fn find_squares(map: &HashSet<Point>, n: usize) -> u32 {
     let mut n_squares = 0u32;
     for i in 0..n - 1 {
         for j in 0..n - 1 {
-            let p: Point = (i as i32, j as i32);
+            let p = Point(i as i32, j as i32);
             // println!("  {:?}", (i, j));
             for k in 2..n + 1 {
                 if i + k > n || j + k > n {
@@ -39,7 +39,7 @@ pub fn solve() -> Result<(), Box<dyn Error>> {
     lines.iter().enumerate().for_each(|(i, line)| {
         line.chars().enumerate().for_each(|(j, c)| {
             if c == '#' {
-                map.insert((i as i32, j as i32));
+                map.insert(Point(i as i32, j as i32));
             }
         });
     });

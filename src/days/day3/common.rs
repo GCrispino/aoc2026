@@ -13,10 +13,10 @@ impl Rectangle {
 
     pub fn rotate(self: &Self, factor: i32) -> Rectangle {
         let points = [
-            (self.points[0].0, self.points[0].1 + factor),
-            (self.points[1].0 + factor, self.points[1].1),
-            (self.points[2].0, self.points[2].1 - factor),
-            (self.points[3].0 - factor, self.points[3].1),
+            Point(self.points[0].0, self.points[0].1 + factor),
+            Point(self.points[1].0 + factor, self.points[1].1),
+            Point(self.points[2].0, self.points[2].1 - factor),
+            Point(self.points[3].0 - factor, self.points[3].1),
         ];
         Rectangle { points }
     }
@@ -28,9 +28,9 @@ impl From<&Square> for Rectangle {
         let size = value.size as i32;
         let points = [
             point,
-            (point.0, point.1 + size - 1),
-            (point.0 + size - 1, point.1 + size - 1),
-            (point.0 + size - 1, point.1),
+            Point(point.0, point.1 + size - 1),
+            Point(point.0 + size - 1, point.1 + size - 1),
+            Point(point.0 + size - 1, point.1),
         ];
         Rectangle { points }
     }
@@ -50,7 +50,7 @@ pub struct Square {
 impl Default for Square {
     fn default() -> Self {
         Square {
-            point: (0, 0),
+            point: Point(0, 0),
             size: 0,
         }
     }
@@ -58,10 +58,7 @@ impl Default for Square {
 
 impl Square {
     pub fn new(point: Point, size: usize) -> Square {
-        Square {
-            point,
-            size,
-        }
+        Square { point, size }
     }
 }
 
@@ -73,13 +70,16 @@ pub fn check_rectangle(map: &HashSet<Point>, rect: &Rectangle) -> bool {
         return false;
     }
     // println!("  {:?}", points);
-    let points_inside: Vec<&Point> = points.iter().filter(|(i, j)| *i < n && *j < n).collect();
+    let points_inside: Vec<&Point> = points
+        .iter()
+        .filter(|Point(i, j)| *i < n && *j < n)
+        .collect();
     if points_inside.len() <= 1 {
         return false;
     }
     points_inside
         .iter()
-        .all(|(i, j)| map.contains(&(*i, *j)))
+        .all(|Point(i, j)| map.contains(&Point(*i, *j)))
 }
 
 #[cfg(test)]
@@ -88,20 +88,26 @@ mod tests {
 
     #[test]
     fn derive_points() {
-        let s = Square::new((0, 0), 5);
+        let s = Square::new(Point(0, 0), 5);
 
         let rect: Rectangle = (&s).into();
 
-        assert_eq!(rect.points, [(0, 0), (0, 4), (4, 4), (4, 0)]);
+        assert_eq!(
+            rect.points,
+            [Point(0, 0), Point(0, 4), Point(4, 4), Point(4, 0)]
+        );
     }
 
     #[test]
     fn rotates_square() {
-        let s = Square::new((0, 0), 5);
+        let s = Square::new(Point(0, 0), 5);
 
         let rect: Rectangle = (&s).into();
         let rect2 = rect.rotate(1);
 
-        assert_eq!(rect2.points, [(0, 1), (1, 4), (4, 3), (3, 0)]);
+        assert_eq!(
+            rect2.points,
+            [Point(0, 1), Point(1, 4), Point(4, 3), Point(3, 0)]
+        );
     }
 }

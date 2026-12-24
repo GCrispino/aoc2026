@@ -3,7 +3,24 @@ use std::fmt::Display;
 use std::fs;
 
 pub mod types {
-    pub type Point = (i32, i32);
+    use std::ops::Add;
+
+    #[derive(Clone, Copy, Eq, Hash, Debug)]
+    pub struct Point(pub i32, pub i32);
+
+    impl PartialEq for Point {
+        fn eq(&self, other: &Self) -> bool {
+            self.0 == other.0 && self.1 == other.1
+        }
+    }
+
+    impl Add for Point {
+        type Output = Point;
+
+        fn add(self, rhs: Self) -> Self::Output {
+            Point(self.0 + rhs.0, self.1 + rhs.1)
+        }
+    }
 }
 
 fn get_input_path(rel_path: String) -> Result<String, Box<dyn Error>> {
